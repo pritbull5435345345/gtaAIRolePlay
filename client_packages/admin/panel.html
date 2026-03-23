@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Админ-панель</title>
+    <style>
+        /* все стили без изменений (как в предыдущей версии) */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+        body {
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        .panel {
+            width: 1200px;
+            height: 800px;
+            background: #1e1e1e;
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.8);
+            display: flex;
+            flex-direction: column;
+            color: #fff;
+        }
+        .header {
+            padding: 15px 20px;
+            background: #2a2a2a;
+            border-radius: 10px 10px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+        }
+        .tab {
+            padding: 8px 20px;
+            background: #3a3a3a;
+            border: none;
+            color: #ccc;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+        .tab.active {
+            background: #4caf50;
+            color: white;
+        }
+        .close-btn {
+            background: #d32f2f;
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 5px;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .tab-content {
+            display: none;
+            height: 100%;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Стили для вкладки игроков */
+        .players-container {
+            display: flex;
+            gap: 20px;
+            height: 100%;
+        }
+        .players-list {
+            width: 30%;
+            background: #252525;
+            border-radius: 8px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+        .player-info-panel {
+            width: 70%;
+            background: #252525;
+            border-radius: 8px;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            gap: 20px;
+        }
+        .info-left {
+            flex: 1;
+        }
+        .info-right {
+            width: 200px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .player-item {
+            background: #2a2a2a;
+            margin-bottom: 8px;
+            padding: 12px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid transparent;
+        }
+        .player-item:hover {
+            background: #3a3a3a;
+        }
+        .player-item.selected {
+            background: #3b3b3b;
+            border-left: 4px solid #4caf50;
+        }
+        .player-name {
+            font-weight: bold;
+        }
+        .player-id {
+            color: #aaa;
+            font-size: 12px;
+        }
+        .info-row {
+            display: flex;
+            margin-bottom: 15px;
+            background: #1e1e1e;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .info-label {
+            width: 120px;
+            color: #aaa;
+        }
+        .info-value {
+            flex: 1;
+            font-weight: bold;
+        }
+        .action-btn {
+            background: #4caf50;
+            border: none;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+        .action-btn:hover {
+            background: #45a049;
+        }
+        .danger-btn {
+            background: #d32f2f;
+        }
+        .danger-btn:hover {
+            background: #b71c1c;
+        }
+        .frozen-badge {
+            color: #00bcd4;
+            font-weight: bold;
+        }
+
+        /* Стили для поиска */
+        .search-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .search-section input {
+            flex: 1;
+            padding: 10px;
+            background: #333;
+            border: 1px solid #555;
+            color: white;
+            border-radius: 5px;
+        }
+        .search-section button {
+            padding: 10px 20px;
+            background: #4caf50;
+            border: none;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .search-results {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .search-result-item {
+            background: #2a2a2a;
+            margin-bottom: 8px;
+            padding: 10px 15px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .search-result-item:hover {
+            background: #3a3a3a;
+        }
+        .offline-badge {
+            color: #ff9800;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .online-badge {
+            color: #4caf50;
+            font-weight: bold;
+        }
+
+        /* Стили для бан-листа */
+        .ban-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .ban-item {
+            background: #2a2a2a;
+            margin-bottom: 8px;
+            padding: 10px 15px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .ban-item:hover {
+            background: #3a3a3a;
+        }
+
+        /* Стили для команд */
+        .command-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 10px;
+        }
+        .command-item {
+            background: #2a2a2a;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .command-name {
+            color: #4caf50;
+            font-weight: bold;
+        }
+        .command-desc {
+            color: #aaa;
+            font-size: 12px;
+        }
+        .command-level {
+            color: #ff9800;
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+    <div class="panel">
+        <div class="header">
+            <div class="tabs">
+                <button class="tab active" data-tab="players">Игроки онлайн</button>
+                <button class="tab" data-tab="search">Поиск игроков</button>
+                <button class="tab" data-tab="bans">Бан-лист</button>
+                <button class="tab" data-tab="commands">Команды</button>
+            </div>
+            <button class="close-btn" id="closeBtn">×</button>
+        </div>
+        <div class="content">
+            <!-- Вкладка игроков онлайн -->
+            <div id="playersTab" class="tab-content active">
+                <div class="players-container">
+                    <div class="players-list" id="playersList"></div>
+                    <div class="player-info-panel" id="playerInfoPanel">
+                        <div class="info-left" id="playerInfoContent">
+                            <p style="color: #aaa; text-align: center;">Выберите игрока из списка</p>
+                        </div>
+                        <div class="info-right" id="playerActions"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Вкладка поиска -->
+            <div id="searchTab" class="tab-content">
+                <div class="search-section">
+                    <input type="text" id="searchInput" placeholder="Введите логин, ID персонажа или имя...">
+                    <button id="searchBtn">Поиск</button>
+                </div>
+                <div id="searchResults" class="search-results"></div>
+            </div>
+
+            <!-- Вкладка бан-листа -->
+            <div id="bansTab" class="tab-content">
+                <div id="bansList" class="ban-list"></div>
+            </div>
+
+            <!-- Вкладка команд -->
+            <div id="commandsTab" class="tab-content">
+                <div class="command-list" id="commandsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для действий -->
+    <div class="modal-overlay" id="actionModal">
+        <div class="modal-box">
+            <div class="modal-title" id="modalTitle">Действие</div>
+            <div id="modalContent"></div>
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-primary" id="modalConfirm">Подтвердить</button>
+                <button class="modal-btn modal-btn-secondary" id="modalCancel">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.3s ease, visibility 0.3s;
+        }
+        .modal-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+        .modal-box {
+            background: #1e1e1e;
+            border-radius: 10px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid #333;
+            z-index: 3100;
+        }
+        .modal-title {
+            font-size: 20px;
+            color: #4caf50;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .modal-field {
+            margin-bottom: 15px;
+        }
+        .modal-field label {
+            display: block;
+            color: #aaa;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        .modal-field input, .modal-field select {
+            width: 100%;
+            padding: 10px;
+            background: #333;
+            border: 1px solid #555;
+            color: white;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .modal-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .modal-btn-primary {
+            background: #4caf50;
+            color: white;
+        }
+        .modal-btn-secondary {
+            background: #333;
+            color: #ccc;
+        }
+    </style>
+
+    <script>
+        // ======================== Вкладка игроков ========================
+        let players = [];
+        let selectedPlayer = null;
+
+        function renderPlayersList() {
+            const list = document.getElementById('playersList');
+            if (!list) return;
+            list.innerHTML = '';
+            players.forEach(p => {
+                const div = document.createElement('div');
+                div.className = `player-item ${selectedPlayer && selectedPlayer.charId === p.charId ? 'selected' : ''}`;
+                div.dataset.charId = p.charId;
+                div.innerHTML = `
+                    <div>
+                        <div class="player-name">${p.name}</div>
+                        <div class="player-id">ID: ${p.charId}</div>
+                    </div>
+                    <div>
+                        <span>${p.adminLevel > 0 ? '⭐' + p.adminLevel : ''}</span>
+                    </div>
+                `;
+                div.addEventListener('click', () => selectPlayer(p));
+                list.appendChild(div);
+            });
+        }
+
+        function selectPlayer(player) {
+            selectedPlayer = player;
+            document.querySelectorAll('.player-item').forEach(el => el.classList.remove('selected'));
+            const selectedEl = document.querySelector(`.player-item[data-char-id="${player.charId}"]`);
+            if (selectedEl) selectedEl.classList.add('selected');
+            renderPlayerInfo();
+        }
+
+        function renderPlayerInfo() {
+            const infoDiv = document.getElementById('playerInfoContent');
+            const actionsDiv = document.getElementById('playerActions');
+            if (!selectedPlayer) {
+                infoDiv.innerHTML = '<p style="color: #aaa; text-align: center;">Выберите игрока из списка</p>';
+                actionsDiv.innerHTML = '';
+                return;
+            }
+            const p = selectedPlayer;
+            infoDiv.innerHTML = `
+                <div class="info-row"><span class="info-label">Имя:</span><span class="info-value">${p.name}</span></div>
+                <div class="info-row"><span class="info-label">ID персонажа:</span><span class="info-value">${p.charId}</span></div>
+                <div class="info-row"><span class="info-label">Аккаунт ID:</span><span class="info-value">${p.accountId}</span></div>
+                <div class="info-row"><span class="info-label">Уровень админа:</span><span class="info-value">${p.adminLevel}</span></div>
+                <div class="info-row"><span class="info-label">Здоровье:</span><span class="info-value">${p.health}</span></div>
+                <div class="info-row"><span class="info-label">Броня:</span><span class="info-value">${p.armour}</span></div>
+                <div class="info-row"><span class="info-label">Статус:</span><span class="info-value">${p.isFrozen ? '<span class="frozen-badge">❄️ Заморожен</span>' : 'Норма'}</span></div>
+            `;
+            actionsDiv.innerHTML = `
+                <button class="action-btn" onclick="openActionModal('teleportTo', ${p.charId})">Телепортироваться к игроку</button>
+                <button class="action-btn" onclick="openActionModal('teleportHere', ${p.charId})">Телепортировать игрока к себе</button>
+                <button class="action-btn" onclick="openActionModal('kick', ${p.charId})">Кик</button>
+                <button class="action-btn" onclick="openActionModal('mute', ${p.charId})">Мут</button>
+                <button class="action-btn" onclick="openActionModal('freeze', ${p.charId})">${p.isFrozen ? 'Разморозить' : 'Заморозить'}</button>
+                <button class="action-btn" onclick="openActionModal('ban', ${p.charId})">Бан персонажа</button>
+                <button class="action-btn danger-btn" onclick="openActionModal('hardban', ${p.charId})">Бан аккаунта</button>
+                <button class="action-btn" onclick="openActionModal('setHealth', ${p.charId})">Установить здоровье</button>
+                <button class="action-btn" onclick="openActionModal('setAdmin', ${p.charId})">Изменить админ-уровень</button>
+            `;
+        }
+
+        // ======================== Общие функции для модальных окон ========================
+        function openActionModal(type, charId) {
+            const modal = document.getElementById('actionModal');
+            const title = document.getElementById('modalTitle');
+            const content = document.getElementById('modalContent');
+            window.currentAction = { type, charId };
+
+            let html = '';
+            switch (type) {
+                case 'kick':
+                    title.innerText = 'Кик игрока';
+                    html = `<div class="modal-field"><label>Причина кика</label><input type="text" id="kickReason" placeholder="Причина"></div>`;
+                    break;
+                case 'mute':
+                    title.innerText = 'Мут игрока';
+                    html = `
+                        <div class="modal-field"><label>Причина мута (необязательно)</label><input type="text" id="muteReason" placeholder="Причина"></div>
+                        <div class="modal-field"><label>Длительность</label><input type="number" id="muteValue" value="5" min="1"></div>
+                        <div class="modal-field"><label>Единицы времени</label>
+                            <select id="muteUnitSelect">
+                                <option value="m">Минуты</option>
+                                <option value="h">Часы</option>
+                                <option value="d">Дни</option>
+                                <option value="0">Навсегда</option>
+                            </select>
+                        </div>
+                    `;
+                    break;
+                case 'ban':
+                    title.innerText = 'Бан персонажа';
+                    html = `
+                        <div class="modal-field"><label>Причина бана</label><input type="text" id="banReason" placeholder="Причина"></div>
+                        <div class="modal-field"><label>Длительность</label><input type="number" id="banValue" value="1" min="1"></div>
+                        <div class="modal-field"><label>Единицы времени</label>
+                            <select id="banUnitSelect">
+                                <option value="h">Часы</option>
+                                <option value="d">Дни</option>
+                                <option value="perm">Навсегда</option>
+                            </select>
+                        </div>
+                    `;
+                    break;
+                case 'hardban':
+                    title.innerText = 'Бан аккаунта';
+                    html = `
+                        <div class="modal-field"><label>Причина бана</label><input type="text" id="hardbanReason" placeholder="Причина"></div>
+                        <div class="modal-field"><label>Длительность</label><input type="number" id="hardbanValue" value="1" min="1"></div>
+                        <div class="modal-field"><label>Единицы времени</label>
+                            <select id="hardbanUnitSelect">
+                                <option value="h">Часы</option>
+                                <option value="d">Дни</option>
+                                <option value="perm">Навсегда</option>
+                            </select>
+                        </div>
+                    `;
+                    break;
+                case 'setHealth':
+                    title.innerText = 'Установить здоровье';
+                    html = `<div class="modal-field"><label>Здоровье (0-100)</label><input type="number" id="healthValue" value="100" min="0" max="100"></div>`;
+                    break;
+                case 'setAdmin':
+                    title.innerText = 'Изменить админ-уровень';
+                    html = `<div class="modal-field"><label>Уровень (0-3)</label><input type="number" id="adminLevelValue" value="1" min="0" max="3"></div>`;
+                    break;
+                case 'teleportTo':
+                case 'teleportHere':
+                    title.innerText = type === 'teleportTo' ? 'Телепорт к игроку' : 'Телепорт игрока к себе';
+                    html = `<p>Вы уверены, что хотите выполнить это действие?</p>`;
+                    break;
+                case 'freeze':
+                    const isFrozen = selectedPlayer && selectedPlayer.isFrozen;
+                    title.innerText = isFrozen ? 'Разморозка' : 'Заморозка';
+                    html = `<p>Вы уверены, что хотите ${isFrozen ? 'разморозить' : 'заморозить'} игрока?</p>`;
+                    break;
+                default: return;
+            }
+            content.innerHTML = html;
+            modal.classList.add('active');
+        }
+
+        function closeActionModal() {
+            document.getElementById('actionModal').classList.remove('active');
+            window.currentAction = null;
+        }
+
+        document.getElementById('modalConfirm').addEventListener('click', () => {
+            if (!window.currentAction) return;
+            const { type, charId } = window.currentAction;
+            const data = { action: type, charId: parseInt(charId) };
+
+            switch (type) {
+                case 'kick':
+                    data.reason = document.getElementById('kickReason')?.value || '';
+                    break;
+                case 'mute':
+                    data.reason = document.getElementById('muteReason')?.value || '';
+                    const muteValue = document.getElementById('muteValue')?.value;
+                    if (!muteValue) { alert('Введите длительность'); return; }
+                    const muteUnit = document.getElementById('muteUnitSelect')?.value;
+                    data.time = muteUnit !== '0' ? muteValue + muteUnit : '0';
+                    break;
+                case 'ban':
+                    data.reason = document.getElementById('banReason')?.value || '';
+                    const banValue = document.getElementById('banValue')?.value;
+                    if (!banValue) { alert('Введите длительность'); return; }
+                    const banUnit = document.getElementById('banUnitSelect')?.value;
+                    data.time = banUnit !== 'perm' ? banValue + banUnit : 'perm';
+                    break;
+                case 'hardban':
+                    data.reason = document.getElementById('hardbanReason')?.value || '';
+                    const hardbanValue = document.getElementById('hardbanValue')?.value;
+                    if (!hardbanValue) { alert('Введите длительность'); return; }
+                    const hardbanUnit = document.getElementById('hardbanUnitSelect')?.value;
+                    data.time = hardbanUnit !== 'perm' ? hardbanValue + hardbanUnit : 'perm';
+                    break;
+                case 'setHealth':
+                    data.health = parseInt(document.getElementById('healthValue')?.value) || 100;
+                    break;
+                case 'setAdmin':
+                    data.level = parseInt(document.getElementById('adminLevelValue')?.value) || 1;
+                    break;
+                case 'freeze':
+                    if (selectedPlayer && selectedPlayer.isFrozen) data.action = 'unfreeze';
+                    else data.action = 'freeze';
+                    break;
+            }
+
+            if (typeof mp !== 'undefined') mp.trigger('admin:action', JSON.stringify(data));
+            closeActionModal();
+        });
+
+        document.getElementById('modalCancel').addEventListener('click', closeActionModal);
+
+        // ======================== Вкладка поиска ========================
+        let searchResults = [];
+
+        function renderSearchResults() {
+            const list = document.getElementById('searchResults');
+            if (!list) return;
+            list.innerHTML = '';
+            searchResults.forEach(acc => {
+                const accDiv = document.createElement('div');
+                accDiv.className = 'search-result-item';
+                accDiv.innerHTML = `
+                    <div><strong>${acc.login || 'Без логина'}</strong></div>
+                    <div>Уровень: ${acc.adminLevel || 0}</div>
+                    <div class="${acc.online ? 'online-badge' : 'offline-badge'}">${acc.online ? 'онлайн' : 'оффлайн'}</div>
+                `;
+                list.appendChild(accDiv);
+            });
+        }
+
+        document.getElementById('searchBtn').addEventListener('click', () => {
+            const query = document.getElementById('searchInput').value.trim();
+            if (query.length < 2) {
+                alert('Введите минимум 2 символа');
+                return;
+            }
+            if (typeof mp !== 'undefined') {
+                mp.trigger('admin:searchPlayers', query);
+            }
+        });
+
+        // ======================== Вкладка бан-листа ========================
+        function renderBans(bans) {
+            const list = document.getElementById('bansList');
+            if (!list) return;
+            list.innerHTML = '';
+            bans.forEach(b => {
+                const div = document.createElement('div');
+                div.className = 'ban-item';
+                div.innerHTML = `
+                    <div><strong>${b.login}</strong></div>
+                    <div>Причина: ${b.reason || 'Не указана'}</div>
+                    <div>Админ: ${b.admin_name}</div>
+                    <div>Дата: ${b.ban_time ? new Date(b.ban_time).toLocaleString() : ''}</div>
+                    <div>Истекает: ${b.expire_time ? new Date(b.expire_time).toLocaleString() : 'Никогда'}</div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        // ======================== Вкладка команд ========================
+        const commands = [
+            { name: '/login', level: 0, desc: 'Вход в аккаунт' },
+            { name: '/register', level: 0, desc: 'Регистрация' },
+            { name: '/time', level: 0, desc: 'Изменить время' },
+            { name: '/setw', level: 0, desc: 'Изменить погоду' },
+            { name: '/pos', level: 0, desc: 'Показать координаты' },
+            { name: '/kill', level: 0, desc: 'Суицид' },
+            { name: '/hp', level: 0, desc: 'Восстановить здоровье' },
+            { name: '/armor', level: 0, desc: 'Выдать бронежилет' },
+            { name: '/veh', level: 1, desc: 'Спавн машины (админ 1+)' },
+            { name: '/car', level: 1, desc: 'Быстрый спавн машины (админ 1+)' },
+            { name: '/gl', level: 0, desc: 'Глобальное сообщение' },
+            { name: '/me', level: 0, desc: 'Отыгрыш действия' },
+            { name: '/ame', level: 0, desc: 'Синоним /me' },
+            { name: '/do', level: 0, desc: 'Описание окружения' },
+            { name: '/ado', level: 0, desc: 'Синоним /do' },
+            { name: '/try', level: 0, desc: 'Случайный успех/неудача' },
+            { name: '/shout', level: 0, desc: 'Крик (50м)' },
+            { name: '/yell', level: 0, desc: 'Синоним /shout' },
+            { name: '/low', level: 0, desc: 'Шёпот (5м)' },
+            { name: '/whisper', level: 0, desc: 'Синоним /low' },
+            { name: '/b', level: 0, desc: 'OOC-чат (30м)' },
+            { name: '/ooc', level: 0, desc: 'Синоним /b' },
+            { name: '/w', level: 0, desc: 'Личное сообщение' },
+            { name: '/pm', level: 0, desc: 'Синоним /w' },
+            { name: '/clear', level: 0, desc: 'Очистить свой чат' },
+            { name: '/clearall', level: 1, desc: 'Очистить чат всем (админ 1+)' },
+            { name: '/myid', level: 0, desc: 'Показать свой статический ID' },
+            { name: '/cid', level: 0, desc: 'Показать статический ID игрока' },
+            { name: '/help', level: 0, desc: 'Справка' },
+            { name: '/kick', level: 1, desc: 'Кикнуть игрока (ур.1+)' },
+            { name: '/ban', level: 2, desc: 'Забанить персонажа (ур.2+)' },
+            { name: '/hardban', level: 2, desc: 'Забанить аккаунт (ур.2+)' },
+            { name: '/unban', level: 3, desc: 'Разбанить аккаунт (ур.3)' },
+            { name: '/mute', level: 1, desc: 'Замутить (ур.1+)' },
+            { name: '/unmute', level: 1, desc: 'Снять мут (ур.1+)' },
+            { name: '/freeze', level: 1, desc: 'Заморозить (ур.1+)' },
+            { name: '/unfreeze', level: 1, desc: 'Разморозить (ур.1+)' },
+            { name: '/tp', level: 1, desc: 'Телепорт по координатам (ур.1+)' },
+            { name: '/tpto', level: 1, desc: 'Телепорт к игроку (ур.1+)' },
+            { name: '/goto', level: 1, desc: 'Телепорт к игроку (синоним)' },
+            { name: '/bring', level: 1, desc: 'Притянуть игрока (ур.1+)' },
+            { name: '/setadmin', level: 3, desc: 'Выдать админку (ур.3)' },
+            { name: '/noclip', level: 1, desc: 'Режим полёта (ур.1+)' },
+            { name: '/admin', level: 1, desc: 'Список админ-команд (ур.1+)' }
+		    { name: '/money', level: 0, desc: 'Показать наличные и донат' },
+			{ name: '/givemoney', level: 3, desc: 'Выдать наличные (админ 3)' },
+			{ name: '/givedonat', level: 3, desc: 'Выдать донат-валюту (админ 3)' },
+        ];
+
+        function renderCommands() {
+            const list = document.getElementById('commandsList');
+            if (!list) return;
+            list.innerHTML = '';
+            commands.forEach(cmd => {
+                const div = document.createElement('div');
+                div.className = 'command-item';
+                div.innerHTML = `
+                    <div class="command-name">${cmd.name}</div>
+                    <div class="command-desc">${cmd.desc}</div>
+                    <div class="command-level">Уровень: ${cmd.level}</div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        // ======================== Инициализация и переключение вкладок ========================
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(tabId + 'Tab').classList.add('active');
+            if (tabId === 'commands') renderCommands();
+            if (tabId === 'bans') {
+                // бан-лист обновляется через вызов updateBanList
+            }
+        }
+
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.dataset.tab;
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                switchTab(tabName);
+            });
+        });
+
+        // Глобальные функции для обновления данных из RAGE
+        window.updatePlayerList = function(playersJson) {
+            players = JSON.parse(playersJson);
+            renderPlayersList();
+            if (selectedPlayer) {
+                const stillExists = players.find(p => p.charId === selectedPlayer.charId);
+                if (stillExists) selectedPlayer = stillExists;
+                else selectedPlayer = null;
+                renderPlayerInfo();
+            }
+        };
+
+        window.updateBanList = function(bansJson) {
+            const bans = JSON.parse(bansJson);
+            renderBans(bans);
+        };
+
+        window.updateSearchResults = function(resultsJson) {
+            searchResults = JSON.parse(resultsJson);
+            renderSearchResults();
+        };
+
+        // Запрашиваем данные для активных вкладок при открытии панели
+        setTimeout(() => {
+            if (typeof mp !== 'undefined') {
+                mp.trigger('admin:refreshPlayerList');
+                mp.trigger('admin:getBanList');
+            }
+        }, 500);
+
+        // Первоначальный рендер команд (для вкладки команд)
+        renderCommands();
+    </script>
+</body>
+</html>

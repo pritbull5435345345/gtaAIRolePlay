@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- pool_overrides.xml для RAGE Multiplayer -->
+<!-- Принудительно увеличиваем лимиты пулов, чтобы избежать вылетов из-за кастомных интерьеров -->
+<Pools>
+    <!-- TXD_STORE – самый важный пул для текстур -->
+    <TxdStore value="4096"/>
+    <!-- STATIC_BOUNDS – статические объекты -->
+    <StaticBounds value="24000"/>
+    <!-- MAP_TYPES_STORE – типы карт -->
+    <MapTypesStore value="2048"/>
+    <!-- MAP_DATA – данные карты -->
+    <MapData value="4096"/>
+    <!-- TEXTURE_STREAMING – потоковая загрузка текстур -->
+    <TextureStreaming value="12000"/>
+    <!-- PG_STREAM_QUERY – запросы стриминга -->
+    <pgStreamQuery value="12000"/>
+    <!-- VEHICLES – транспорт -->
+    <Vehicles value="1000"/>
+    <!-- PEDS – педы -->
+    <Peds value="1000"/>
+    <!-- OBJECTS – динамические объекты -->
+    <Objects value="8000"/>
+    <!-- FRAGMENTS – фрагменты разрушений -->
+    <Fragments value="1000"/>
+    <!-- TASKS – задачи педов -->
+    <Tasks value="2000"/>
+    <!-- CLOTHES – одежда -->
+    <Clothes value="2000"/>
+    <!-- SCRIPTS – скрипты -->
+    <Scripts value="2000"/>
+    <!-- EFFECTS – эффекты -->
+    <Effects value="2000"/>
+    <!-- DECORATORS – декораторы -->
+    <Decorators value="2000"/>
+    <!-- ATTACHED_EFFECTS – прикреплённые эффекты -->
+    <AttachedEffects value="500"/>
+    <!-- PHYS_MEMORY – память физики -->
+    <PhysMemory value="1600"/>
+    <!-- STREAMING_MEMORY – общая память стриминга -->
+    <StreamingMemory value="10000"/>
+    <!-- MAX_PLAYER_ATTACHED_OBJECTS – макс. объектов на игроке -->
+    <MaxPlayerAttachedObjects value="400"/>
+    <!-- MAX_BARRICADED_SPAWNED_PROPS – макс. баррикад -->
+    <MaxBarricadedSpawnedProps value="4000"/>
+    <!-- MAX_ROPE_VERTICES – макс. верёвок -->
+    <MaxRopeVertices value="40000"/>
+</Pools>

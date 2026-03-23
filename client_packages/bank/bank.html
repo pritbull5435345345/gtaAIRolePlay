@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Банк</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body {
+            background: rgba(0,0,0,0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .bank-window {
+            width: 450px;
+            background: #1e1e1e;
+            border-radius: 12px;
+            padding: 25px;
+            color: #fff;
+            box-shadow: 0 0 25px rgba(0,0,0,0.6);
+            border: 1px solid #333;
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #4caf50;
+            font-size: 24px;
+        }
+        .balance {
+            text-align: center;
+            font-size: 24px;
+            color: #ffd966;
+            margin: 15px 0;
+            background: #2a2a2a;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .info {
+            background: #252525;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            text-align: center;
+        }
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        button {
+            background: #4caf50;
+            border: none;
+            color: white;
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.2s;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        .secondary-btn {
+            background: #333;
+        }
+        .secondary-btn:hover {
+            background: #444;
+        }
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        input, select {
+            flex: 1;
+            padding: 8px;
+            background: #333;
+            border: 1px solid #555;
+            color: #fff;
+            border-radius: 5px;
+        }
+        .message {
+            margin-top: 15px;
+            padding: 8px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .error {
+            background: #d32f2f;
+        }
+        .success {
+            background: #4caf50;
+        }
+        .hidden {
+            display: none;
+        }
+        .tariff-card {
+            background: #2a2a2a;
+            margin: 8px 0;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .tariff-card:hover {
+            background: #3a3a3a;
+        }
+        .deposit-option {
+            background: #2a2a2a;
+            margin: 8px 0;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .deposit-option:hover {
+            background: #3a3a3a;
+        }
+        .test-message {
+            position: fixed;
+            bottom: 10px;
+            left: 10px;
+            color: white;
+            background: black;
+            padding: 5px;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+<div class="bank-window" id="bankWindow">
+    <!-- Основное меню банка -->
+    <div id="mainMenu">
+        <h2>Банк</h2>
+        <div id="accountInfo" class="info"></div>
+        <div class="balance" id="balanceDisplay"></div>
+        <div class="button-group">
+            <button id="depositBtn">Внести наличные</button>
+            <button id="withdrawBtn">Снять наличные</button>
+            <button id="transferBtn">Перевод по номеру счёта</button>
+            <button id="balanceBtn">Баланс</button>
+            <button id="depositListBtn">Вклады</button>
+            <button id="closeBtn">Закрыть</button>
+        </div>
+    </div>
+
+    <!-- Меню выбора тарифа при создании счёта -->
+    <div id="tariffMenu" class="hidden">
+        <h2>Выберите тариф</h2>
+        <div id="tariffsList"></div>
+        <button id="backFromTariff" class="secondary-btn">Назад</button>
+    </div>
+
+    <!-- Меню вкладов -->
+    <div id="depositMenu" class="hidden">
+        <h2>Вклады</h2>
+        <div id="depositInfo"></div>
+        <div class="button-group">
+            <button id="newDepositBtn">Новый вклад</button>
+            <button id="myDepositBtn">Мой вклад</button>
+            <button id="backFromDeposit" class="secondary-btn">Назад</button>
+        </div>
+    </div>
+
+    <!-- Меню выбора опций вклада -->
+    <div id="depositOptionsMenu" class="hidden">
+        <h2>Выберите срок</h2>
+        <div id="depositOptionsList"></div>
+        <button id="backFromOptions" class="secondary-btn">Назад</button>
+    </div>
+
+    <!-- Меню создания вклада -->
+    <div id="createDepositMenu" class="hidden">
+        <h2>Новый вклад</h2>
+        <div class="input-group">
+            <input type="number" id="depositAmount" placeholder="Сумма">
+        </div>
+        <div id="depositOptionInfo"></div>
+        <div class="button-group">
+            <button id="confirmDepositBtn">Открыть вклад</button>
+            <button id="cancelDepositBtn" class="secondary-btn">Отмена</button>
+        </div>
+    </div>
+
+    <!-- Меню просмотра активного вклада -->
+    <div id="viewDepositMenu" class="hidden">
+        <h2>Активный вклад</h2>
+        <div id="activeDepositInfo"></div>
+        <button id="backFromViewDeposit" class="secondary-btn">Назад</button>
+    </div>
+
+    <!-- Меню банкомата (упрощённое) -->
+    <div id="atmMenu" class="hidden">
+        <h2>Банкомат</h2>
+        <div class="balance" id="atmBalance"></div>
+        <div class="info">Наличные: <span id="atmCash"></span>$</div>
+        <div class="button-group">
+            <button id="atmDepositBtn">Внести наличные</button>
+            <button id="atmWithdrawBtn">Снять наличные</button>
+            <button id="atmTransferBtn">Перевод по номеру счёта</button>
+            <button id="atmBalanceBtn">Баланс</button>
+            <button id="atmCloseBtn">Закрыть</button>
+        </div>
+    </div>
+
+    <div id="messageArea" class="message"></div>
+</div>
+<div class="test-message" id="testMessage">HTML загружен</div>
+
+<script>
+    let currentState = 'main';
+    let selectedTariff = null;
+    let selectedDepositOption = null;
+
+    function showUI(uiName) {
+        document.querySelectorAll('#mainMenu, #tariffMenu, #depositMenu, #depositOptionsMenu, #createDepositMenu, #viewDepositMenu, #atmMenu').forEach(el => el.classList.add('hidden'));
+        document.getElementById(uiName).classList.remove('hidden');
+        currentState = uiName;
+    }
+
+    // ========== Банк ==========
+    window.showBankUI = function(data) {
+        console.log('[Bank HTML] showBankUI called with data:', data);
+        const d = JSON.parse(data);
+        if (!d.hasAccount) {
+            document.getElementById('accountInfo').innerHTML = 'У вас нет счёта. Выберите тариф для открытия.';
+            showUI('tariffMenu');
+            mp.trigger('bank:getTariffs');
+        } else {
+            document.getElementById('accountInfo').innerHTML = `Счёт: ${d.accountNumber}<br>Тип: ${d.type}`;
+            document.getElementById('balanceDisplay').innerHTML = `${d.balance} $`;
+            showUI('mainMenu');
+        }
+    };
+
+    window.showTariffs = function(tariffsJson) {
+        const tariffs = JSON.parse(tariffsJson);
+        const container = document.getElementById('tariffsList');
+        container.innerHTML = '';
+        for (const [key, val] of Object.entries(tariffs)) {
+            const div = document.createElement('div');
+            div.className = 'tariff-card';
+            div.innerHTML = `<strong>${val.name}</strong><br>Мин. вклад: ${val.minDeposit}$<br>Лимит снятия: ${val.maxWithdraw}$<br>Процент: ${val.interest}%<br>${val.description}`;
+            div.onclick = () => {
+                selectedTariff = key;
+                mp.trigger('bank:createAccount', key);
+                showUI('mainMenu');
+            };
+            container.appendChild(div);
+        }
+    };
+
+    window.showBalance = function(balance) {
+        document.getElementById('balanceDisplay').innerHTML = `${balance} $`;
+        const atmBalanceElem = document.getElementById('atmBalance');
+        if (atmBalanceElem) atmBalanceElem.innerHTML = `${balance} $`;
+    };
+
+    // Вклады
+    window.showDepositOptions = function(optionsJson) {
+        const options = JSON.parse(optionsJson);
+        const container = document.getElementById('depositOptionsList');
+        container.innerHTML = '';
+        options.forEach(opt => {
+            const div = document.createElement('div');
+            div.className = 'deposit-option';
+            div.innerHTML = `${opt.months} мес. | Ставка: ${opt.rate}% | Сумма: от ${opt.min}$ до ${opt.max}$`;
+            div.onclick = () => {
+                selectedDepositOption = opt;
+                document.getElementById('depositOptionInfo').innerHTML = `Срок: ${opt.months} мес., ставка: ${opt.rate}%<br>Мин: ${opt.min}$, Макс: ${opt.max}$`;
+                showUI('createDepositMenu');
+            };
+            container.appendChild(div);
+        });
+        showUI('depositOptionsMenu');
+    };
+
+    window.showDeposit = function(depositJson) {
+        const dep = JSON.parse(depositJson);
+        const start = new Date(dep.start_date).toLocaleString();
+        const end = new Date(dep.end_date).toLocaleString();
+        document.getElementById('activeDepositInfo').innerHTML = `
+            Сумма: ${dep.amount}$<br>
+            Срок: ${dep.term_months} мес.<br>
+            Ставка: ${dep.interest_rate}%<br>
+            Начало: ${start}<br>
+            Окончание: ${end}
+        `;
+        showUI('viewDepositMenu');
+    };
+    window.showNoDeposit = function() {
+        document.getElementById('activeDepositInfo').innerHTML = 'У вас нет активного вклада.';
+        showUI('viewDepositMenu');
+    };
+
+    // Операции
+    document.getElementById('depositBtn').onclick = () => {
+        const amount = prompt('Введите сумму для внесения:');
+        if (amount && !isNaN(amount)) mp.trigger('bank:deposit', parseInt(amount));
+    };
+    document.getElementById('withdrawBtn').onclick = () => {
+        const amount = prompt('Введите сумму для снятия:');
+        if (amount && !isNaN(amount)) mp.trigger('bank:withdraw', parseInt(amount));
+    };
+    document.getElementById('transferBtn').onclick = () => {
+        const acc = prompt('Введите номер счёта получателя:');
+        if (!acc) return;
+        const amount = prompt('Введите сумму перевода:');
+        if (amount && !isNaN(amount)) mp.trigger('bank:transfer', acc, parseInt(amount));
+    };
+    document.getElementById('balanceBtn').onclick = () => mp.trigger('bank:balance');
+    document.getElementById('depositListBtn').onclick = () => {
+        mp.trigger('bank:getDepositOptions');
+        showUI('depositMenu');
+    };
+    document.getElementById('newDepositBtn').onclick = () => mp.trigger('bank:getDepositOptions');
+    document.getElementById('myDepositBtn').onclick = () => mp.trigger('bank:getDeposit');
+    document.getElementById('backFromDeposit').onclick = () => showUI('mainMenu');
+    document.getElementById('backFromOptions').onclick = () => showUI('depositMenu');
+    document.getElementById('backFromTariff').onclick = () => mp.trigger('bank:close');
+    document.getElementById('backFromViewDeposit').onclick = () => showUI('depositMenu');
+    document.getElementById('confirmDepositBtn').onclick = () => {
+        const amount = parseInt(document.getElementById('depositAmount').value);
+        if (isNaN(amount) || amount < selectedDepositOption.min || amount > selectedDepositOption.max) {
+            alert('Некорректная сумма');
+            return;
+        }
+        mp.trigger('bank:createDeposit', amount, selectedDepositOption.months, selectedDepositOption.rate);
+        showUI('mainMenu');
+    };
+    document.getElementById('cancelDepositBtn').onclick = () => showUI('depositOptionsMenu');
+
+    // ========== Банкомат ==========
+    window.showATMUI = function(data) {
+        console.log('[Bank HTML] showATMUI called with data:', data);
+        const d = JSON.parse(data);
+        document.getElementById('atmBalance').innerHTML = `${d.balance} $`;
+        document.getElementById('atmCash').innerHTML = `${d.cash}`;
+        showUI('atmMenu');
+    };
+    document.getElementById('atmDepositBtn').onclick = () => {
+        const amount = prompt('Введите сумму для внесения:');
+        if (amount && !isNaN(amount)) mp.trigger('bank:deposit', parseInt(amount));
+    };
+    document.getElementById('atmWithdrawBtn').onclick = () => {
+        const amount = prompt('Введите сумму для снятия:');
+        if (amount && !isNaN(amount)) mp.trigger('bank:withdraw', parseInt(amount));
+    };
+    document.getElementById('atmTransferBtn').onclick = () => {
+        const acc = prompt('Введите номер счёта получателя:');
+        if (!acc) return;
+        const amount = prompt('Введите сумму перевода:');
+        if (amount && !isNaN(amount)) mp.trigger('bank:transfer', acc, parseInt(amount));
+    };
+    document.getElementById('atmBalanceBtn').onclick = () => mp.trigger('bank:balance');
+    document.getElementById('atmCloseBtn').onclick = () => mp.trigger('bank:close');
+
+    // Общие уведомления
+    window.showMessage = function(msg, isError) {
+        const msgDiv = document.getElementById('messageArea');
+        msgDiv.textContent = msg;
+        msgDiv.className = `message ${isError ? 'error' : 'success'}`;
+        setTimeout(() => {
+            if (msgDiv) {
+                msgDiv.textContent = '';
+                msgDiv.className = 'message';
+            }
+        }, 3000);
+    };
+    window.showNotification = function(msg) {
+        alert(msg);
+    };
+    window.closeBank = function() {
+        document.body.style.display = 'none';
+        mp.trigger('bank:close');
+    };
+    document.getElementById('closeBtn').onclick = () => mp.trigger('bank:close');
+
+    // Регистрация событий, которые сервер может вызывать (чтобы не полагаться на глобальные window)
+    if (typeof mp !== 'undefined') {
+        mp.events.add('bank:openBank', showBankUI);
+        mp.events.add('bank:showTariffs', showTariffs);
+        mp.events.add('bank:balance', showBalance);
+        mp.events.add('bank:showDepositOptions', showDepositOptions);
+        mp.events.add('bank:showDeposit', showDeposit);
+        mp.events.add('bank:noDeposit', showNoDeposit);
+        mp.events.add('bank:success', (msg) => showMessage(msg, false));
+        mp.events.add('bank:error', (msg) => showMessage(msg, true));
+        mp.events.add('bank:close', closeBank);
+        mp.events.add('bank:openATM', showATMUI);
+        mp.events.add('bank:atmCashUpdated', (cash) => {
+            document.getElementById('atmCash').innerHTML = cash;
+        });
+        mp.events.add('bank:notification', showNotification);
+    }
+
+    // Тестовое сообщение о загрузке
+    console.log('[Bank HTML] Script loaded');
+</script>
+</body>
+</html>

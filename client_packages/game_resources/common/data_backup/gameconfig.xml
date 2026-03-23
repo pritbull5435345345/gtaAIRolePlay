@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Config>
+    <!-- АБСОЛЮТНЫЕ МАКСИМАЛЬНЫЕ ЛИМИТЫ (для очень тяжёлых модов) -->
+    
+    <!-- TXD STORE (текстурные словари) – самый важный параметр -->
+    <TxdStore value="4096"/>
+    
+    <!-- Основные лимиты карты -->
+    <StaticBounds value="24000"/>
+    <MapTypesStore value="2048"/>
+    <MapData value="4096"/>
+    
+    <!-- Текстуры и потоки -->
+    <TextureStreaming value="12000"/>
+    <pgStreamQuery value="12000"/>
+    
+    <!-- Транспорт -->
+    <Vehicles value="1000"/>
+    <VehiclePopulation value="300"/>
+    <VehicleDowngrades value="200"/>
+    <VehicleStreamingMemory value="4000"/>
+    
+    <!-- Педы -->
+    <Peds value="1000"/>
+    <PedPopulation value="300"/>
+    <PedIntelligence value="800"/>
+    <PedStreamingMemory value="4000"/>
+    
+    <!-- Объекты и фрагменты -->
+    <Objects value="8000"/>
+    <Fragments value="1000"/>
+    
+    <!-- Задачи, скрипты, эффекты -->
+    <Tasks value="2000"/>
+    <Clothes value="2000"/>
+    <Scripts value="2000"/>
+    <CutsceneStreamingMemory value="2000"/>
+    <Effects value="2000"/>
+    <Decorators value="2000"/>
+    <AttachedEffects value="500"/>
+    
+    <!-- Физика и память -->
+    <PhysMemory value="1600"/>
+    <StreamingMemory value="10000"/>
+    
+    <!-- Разное -->
+    <MaxPlayerAttachedObjects value="400"/>
+    <MaxBarricadedSpawnedProps value="4000"/>
+    <MaxRopeVertices value="40000"/>
+</Config>

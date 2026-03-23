@@ -1,0 +1,167 @@
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;-webkit-user-drag:none}
+
+/* Общий фон с картинкой и затемнением */
+body {
+    background: url('img/background.png') no-repeat center center fixed;
+    background-size: cover;
+    color: #e5e5e5;
+    min-height: 100vh;
+    display: flex;
+    overflow: hidden;
+    cursor: default;
+    position: relative;
+}
+
+/* Полупрозрачный слой поверх фона для читаемости */
+body::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 0;
+}
+
+/* Контент выше overlay */
+.layout-left, .layout-right {
+    position: relative;
+    z-index: 1;
+}
+
+.layout-left{width:75%;height:100vh;display:flex;align-items:center;justify-content:center;position:relative;z-index:2;padding-right:15vw}
+.layout-right{width:25%;height:100vh;position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:center}
+.layout-right img{height:95%;width:auto;object-fit:contain;display:block;transform:translateX(-180px);filter:drop-shadow(0 0 20px rgba(0,0,0,0.5));position:relative;z-index:1;animation:slideInImage .8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;opacity:0}
+.layout-right::after{content:"";position:absolute;top:0;right:0;width:70%;height:100%;background:linear-gradient(to right,transparent,rgba(0,0,0,0.8));z-index:2;pointer-events:none;animation:fadeIn 1.2s ease-out forwards;opacity:0}
+
+.project-title{position:absolute;bottom:8%;left:0;width:100%;text-align:center;font-size:64px;font-weight:900;font-style:italic;color:#fff;text-transform:uppercase;letter-spacing:2px;z-index:10;text-shadow:0 0 20px rgba(0,0,0,0.5), 0 0 10px rgba(0,0,0,0.3);pointer-events:none;font-family:"Arial Black", "Segoe UI Black", sans-serif;transform:translateX(-60px);animation:fadeInTitle 1s ease-out .3s forwards;opacity:0}
+
+.auth-wrapper{width:100%;max-width:560px;padding:0 20px;transition:transform .3s ease}
+.auth-card{background:rgba(23, 23, 23, 0.95);backdrop-filter:blur(5px);border-radius:20px;padding:60px 70px 50px;box-shadow:0 25px 60px rgba(0,0,0,.6);animation:cardEntrance .6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;opacity:0;transform:translateY(20px)}
+
+/* анимации */
+@keyframes slideInImage {
+    0% { transform: translateX(100px); opacity: 0; }
+    100% { transform: translateX(-180px); opacity: 1; }
+}
+@keyframes fadeIn {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+}
+@keyframes fadeInTitle {
+    0% { transform: translateX(-60px) translateY(20px); opacity: 0; }
+    100% { transform: translateX(-60px) translateY(0); opacity: 1; }
+}
+@keyframes cardEntrance {
+    0% { transform: translateY(30px) scale(0.95); opacity: 0; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* анимации для выхода */
+body.page-exit .auth-card {
+    animation: cardExit .4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+body.page-exit .layout-right img {
+    animation: imageExit .4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+body.page-exit .project-title,
+body.page-exit .layout-right::after {
+    opacity: 0;
+    transition: opacity .3s ease;
+}
+
+@keyframes cardExit {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(0.95); opacity: 0; }
+}
+@keyframes imageExit {
+    0% { transform: translateX(-180px); opacity: 1; }
+    100% { transform: translateX(-100px); opacity: 0; }
+}
+
+.auth-title{text-align:center;font-size:22px;line-height:1.5;color:#e0e0e0;margin-bottom:40px}
+.auth-title span{display:block;font-size:16px;color:#9c9c9c;margin-top:8px}
+.field{margin-bottom:20px}
+.field input{width:100%;height:56px;background:#212121;border-radius:8px;border:none;outline:none;padding:0 20px;font-size:16px;color:#f5f5f5;user-select:text;-webkit-user-select:text;-moz-user-select:text;-ms-user-select:text;cursor:text}
+.field input::placeholder{color:#777777;user-select:none}
+.buttons-row{display:flex;gap:16px;margin-top:30px}
+.btn{flex:1;height:56px;border-radius:8px;border:none;font-size:16px;font-weight:500;cursor:pointer;transition:background .15s,color .15s,opacity .15s;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn-primary{background:#3b3b3b;color:#f1f1f1}
+.btn-secondary{background:#262626;color:#bbbbbb}
+.btn:disabled{opacity:.55;cursor:default}
+.btn:hover:not(:disabled){background:#4a4a4a}
+.forgot{margin-top:30px;text-align:center;font-size:14px;color:#8f8f8f}
+.forgot a{margin-left:6px;font-size:14px;color:#e5e5e5;text-decoration:none}
+.forgot a:hover{text-decoration:underline}
+
+/* Модальное окно уведомлений */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.3s ease, visibility 0.3s;
+}
+
+.modal-overlay.active {
+    visibility: visible;
+    opacity: 1;
+}
+
+.modal-box {
+    background: #1e1e1e;
+    border-radius: 10px;
+    padding: 30px;
+    max-width: 400px;
+    width: 80%;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    border: 1px solid #333;
+    text-align: center;
+}
+
+.modal-message {
+    color: #fff;
+    font-size: 16px;
+    margin-bottom: 25px;
+    line-height: 1.5;
+}
+
+.modal-button {
+    background: #4caf50;
+    border: none;
+    color: white;
+    padding: 10px 30px;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.modal-button:hover {
+    background: #45a049;
+}
+
+@media(min-width:1921px){.auth-wrapper{transform:scale(1.2)}.project-title{font-size:80px}}
+@media(max-height:800px){.auth-wrapper{transform:scale(0.85)}}
+@media(max-width:900px){.layout-right{display:none}.layout-left{width:100%;padding-right:0}}
+@media(max-width:600px){.auth-card{padding:40px 30px 35px}.auth-wrapper{max-width:100%}}
+
+/* Скрыть стрелки в поле ввода числа */
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+input[type=number] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}

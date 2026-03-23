@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>AI RP</title>
+    <link rel="stylesheet" href="auth.css">
+    <style>
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+        .characters-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            border: 1px solid #333;
+            border-radius: 8px;
+            background: #1e1e1e;
+        }
+        .character-item {
+            padding: 12px 20px;
+            border-bottom: 1px solid #333;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #e5e5e5;
+        }
+        .character-item:hover {
+            background: #2a2a2a;
+        }
+        .character-item.selected {
+            background: #3b3b3b;
+            border-left: 4px solid #4caf50;
+        }
+        .character-name {
+            font-size: 16px;
+            font-weight: 500;
+        }
+        .character-details {
+            font-size: 14px;
+            color: #aaa;
+        }
+        .hidden {
+            display: none;
+        }
+        .gender-selector {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #212121;
+            border-radius: 8px;
+            padding: 5px;
+            margin: 15px 0;
+        }
+        .gender-btn {
+            background: #333;
+            border: none;
+            color: white;
+            font-size: 20px;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .gender-btn:hover:not(:disabled) {
+            background: #4a4a4a;
+        }
+        .gender-btn:disabled {
+            opacity: 0.3;
+            cursor: default;
+        }
+        .gender-display {
+            font-size: 16px;
+            font-weight: 500;
+            color: #fff;
+            background: #2a2a2a;
+            padding: 8px 20px;
+            border-radius: 8px;
+            min-width: 100px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+<div class="layout-left">
+    <div class="auth-wrapper">
+        <div class="auth-card" id="authCard">
+            <div id="loginForm">
+                <div class="auth-title">
+                    Добро пожаловать на сервер AI RP.
+                    <span>Войдите под своим аккаунтом.</span>
+                </div>
+                <div class="field">
+                    <input type="text" id="loginUsername" placeholder="Логин" autocomplete="off">
+                </div>
+                <div class="field">
+                    <input type="password" id="loginPassword" placeholder="Пароль" autocomplete="off">
+                </div>
+                <div class="buttons-row">
+                    <button class="btn btn-primary" id="loginBtn">Войти</button>
+                    <a href="#" class="btn btn-secondary" id="showRegisterBtn">Зарегистрироваться</a>
+                </div>
+            </div>
+
+            <div id="registerForm" class="hidden">
+                <div class="auth-title">
+                    Регистрация нового аккаунта
+                </div>
+                <div class="field">
+                    <input type="text" id="regUsername" placeholder="Логин" autocomplete="off">
+                </div>
+                <div class="field">
+                    <input type="email" id="regEmail" placeholder="Email" autocomplete="off">
+                </div>
+                <div class="field">
+                    <input type="password" id="regPassword" placeholder="Пароль" autocomplete="off">
+                </div>
+                <div class="field">
+                    <input type="password" id="regConfirm" placeholder="Повторите пароль" autocomplete="off">
+                </div>
+                <div class="field">
+                    <input type="text" id="regPromo" placeholder="Промокод (необязательно)" autocomplete="off">
+                </div>
+                <div class="buttons-row">
+                    <button class="btn btn-primary" id="registerBtn">Зарегистрироваться</button>
+                    <a href="#" class="btn btn-secondary" id="backToLoginBtn">Назад</a>
+                </div>
+            </div>
+
+            <div id="charactersView" class="hidden">
+                <div class="auth-title">Выберите персонажа</div>
+                <div class="characters-list" id="charactersList"></div>
+                <div class="buttons-row">
+                    <button class="btn btn-primary" id="selectCharBtn" disabled>Играть</button>
+                    <button class="btn btn-secondary" id="createCharBtn">Создать нового</button>
+                </div>
+            </div>
+
+            <div id="createCharForm" class="hidden">
+                <div class="auth-title">Создание персонажа</div>
+                <div class="field">
+                    <input type="text" id="charFirstName" placeholder="Имя">
+                </div>
+                <div class="field">
+                    <input type="text" id="charLastName" placeholder="Фамилия">
+                </div>
+                <div class="field">
+                    <input type="number" id="charAge" placeholder="Возраст" min="1" max="100">
+                </div>
+                <div class="gender-selector">
+                    <button class="gender-btn" id="genderPrev" title="Мужской">◀</button>
+                    <span class="gender-display" id="genderDisplay">Мужской</span>
+                    <button class="gender-btn" id="genderNext" title="Женский">▶</button>
+                </div>
+                <div class="buttons-row">
+                    <button class="btn btn-primary" id="createCharConfirmBtn">Создать</button>
+                    <button class="btn btn-secondary" id="backToCharsBtn">Назад</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="layout-right">
+    <div class="project-title">AI RP</div>
+    <img src="img/pers.png" alt="">
+</div>
+
+<!-- Модальное окно уведомлений -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal-box">
+        <div class="modal-message" id="modalMessage">Текст сообщения</div>
+        <button class="modal-button" id="modalOkBtn">Хорошо</button>
+    </div>
+</div>
+
+<script>
+    console.log('auth.html: загружен');
+
+    let currentCharacters = [];
+    let selectedCharId = null;
+    let currentGender = 0;
+
+    function showModal(msg) {
+        const overlay = document.getElementById('modalOverlay');
+        const msgDiv = document.getElementById('modalMessage');
+        msgDiv.innerText = msg;
+        overlay.classList.add('active');
+        const oldBtn = document.getElementById('modalOkBtn');
+        const newBtn = oldBtn.cloneNode(true);
+        oldBtn.parentNode.replaceChild(newBtn, oldBtn);
+        newBtn.addEventListener('click', () => overlay.classList.remove('active'));
+    }
+    window.showError = showModal;
+
+    function clearAllFields() {
+        document.querySelectorAll('input').forEach(input => {
+            if (input.type !== 'button' && input.type !== 'submit') {
+                input.value = '';
+            }
+        });
+    }
+
+    // Запрет Enter во всех полях ввода
+    document.querySelectorAll('input').forEach(input => {
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+            }
+        });
+    });
+
+    function showLogin() {
+        clearAllFields();
+        document.getElementById('loginForm').classList.remove('hidden');
+        document.getElementById('registerForm').classList.add('hidden');
+        document.getElementById('charactersView').classList.add('hidden');
+        document.getElementById('createCharForm').classList.add('hidden');
+    }
+
+    function showRegister() {
+        clearAllFields();
+        document.getElementById('loginForm').classList.add('hidden');
+        document.getElementById('registerForm').classList.remove('hidden');
+        document.getElementById('charactersView').classList.add('hidden');
+        document.getElementById('createCharForm').classList.add('hidden');
+    }
+
+    function showCharacters() {
+        clearAllFields();
+        document.getElementById('loginForm').classList.add('hidden');
+        document.getElementById('registerForm').classList.add('hidden');
+        document.getElementById('charactersView').classList.remove('hidden');
+        document.getElementById('createCharForm').classList.add('hidden');
+    }
+
+    function showCreateChar() {
+        clearAllFields();
+        document.getElementById('loginForm').classList.add('hidden');
+        document.getElementById('registerForm').classList.add('hidden');
+        document.getElementById('charactersView').classList.add('hidden');
+        document.getElementById('createCharForm').classList.remove('hidden');
+        currentGender = 0;
+        updateGenderDisplay();
+    }
+
+    window.updateCharactersList = function(chars) {
+        console.log('updateCharactersList вызвана, персонажей:', chars.length);
+        currentCharacters = chars;
+        const container = document.getElementById('charactersList');
+        container.innerHTML = '';
+        if (chars.length === 0) {
+            container.innerHTML = '<div class="character-item" style="justify-content:center;">У вас нет персонажей. Создайте нового.</div>';
+            document.getElementById('selectCharBtn').disabled = true;
+        } else {
+            chars.forEach(char => {
+                const div = document.createElement('div');
+                div.className = 'character-item';
+                div.dataset.id = char.id;
+                div.innerHTML = `
+                    <span class="character-name">${char.first_name} ${char.last_name}</span>
+                    <span class="character-details">Возраст: ${char.age} • Пол: ${char.gender == 0 ? 'Муж' : 'Жен'}</span>
+                `;
+                div.addEventListener('click', function() {
+                    document.querySelectorAll('.character-item').forEach(el => el.classList.remove('selected'));
+                    this.classList.add('selected');
+                    selectedCharId = char.id;
+                    document.getElementById('selectCharBtn').disabled = false;
+                });
+                container.appendChild(div);
+            });
+            document.getElementById('selectCharBtn').disabled = true;
+        }
+        showCharacters();
+    };
+
+    window.showRegistrationSuccess = function() {
+        showLogin();
+    };
+
+    function updateGenderDisplay() {
+        const display = document.getElementById('genderDisplay');
+        display.innerText = currentGender === 0 ? 'Мужской' : 'Женский';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        clearAllFields();
+
+        document.getElementById('loginBtn').addEventListener('click', () => {
+            const login = document.getElementById('loginUsername').value.trim();
+            const pass = document.getElementById('loginPassword').value.trim();
+            if (login && pass) {
+                if (typeof mp !== 'undefined') {
+                    mp.trigger('auth:login', login, pass);
+                } else {
+                    showModal('Ошибка: mp не определён');
+                }
+            } else {
+                showModal('Заполните логин и пароль');
+            }
+        });
+
+        document.getElementById('showRegisterBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            showRegister();
+        });
+
+        document.getElementById('backToLoginBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            showLogin();
+        });
+
+        document.getElementById('registerBtn').addEventListener('click', () => {
+            const login = document.getElementById('regUsername').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const pass = document.getElementById('regPassword').value.trim();
+            const confirm = document.getElementById('regConfirm').value.trim();
+            const promo = document.getElementById('regPromo').value.trim();
+            if (login && email && pass && confirm) {
+                if (typeof mp !== 'undefined') {
+                    mp.trigger('auth:register', login, email, pass, confirm, promo);
+                } else {
+                    showModal('Ошибка: mp не определён');
+                }
+            } else {
+                showModal('Заполните все обязательные поля');
+            }
+        });
+
+        const genderPrev = document.getElementById('genderPrev');
+        const genderNext = document.getElementById('genderNext');
+        if (genderPrev) {
+            genderPrev.addEventListener('click', () => {
+                currentGender = 0;
+                updateGenderDisplay();
+            });
+        }
+        if (genderNext) {
+            genderNext.addEventListener('click', () => {
+                currentGender = 1;
+                updateGenderDisplay();
+            });
+        }
+
+        document.getElementById('createCharBtn').addEventListener('click', () => {
+            showCreateChar();
+        });
+
+        document.getElementById('backToCharsBtn').addEventListener('click', () => {
+            showCharacters();
+        });
+
+        document.getElementById('createCharConfirmBtn').addEventListener('click', () => {
+            const firstName = document.getElementById('charFirstName').value.trim();
+            const lastName = document.getElementById('charLastName').value.trim();
+            const age = document.getElementById('charAge').value.trim();
+            if (firstName && lastName && age) {
+                if (typeof mp !== 'undefined') {
+                    mp.trigger('characters:create', firstName, lastName, parseInt(age), currentGender);
+                } else {
+                    showModal('Ошибка: mp не определён');
+                }
+            } else {
+                showModal('Заполните все поля');
+            }
+        });
+
+        document.getElementById('selectCharBtn').addEventListener('click', () => {
+            if (selectedCharId) {
+                if (typeof mp !== 'undefined') {
+                    mp.trigger('characters:select', selectedCharId);
+                }
+            }
+        });
+
+        window.showCharactersView = function(charactersJson) {
+            const chars = JSON.parse(charactersJson);
+            updateCharactersList(chars);
+        };
+    });
+</script>
+</body>
+</html>
